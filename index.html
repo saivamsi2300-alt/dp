@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For You — a surprise</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#ff7ab6;
+      --accent2:#7ae3ff;
+      --muted: #9aa4b2;
+      --glass: rgba(255,255,255,0.03);
+      --max-width:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,var(--bg) 0%, #071022 60%);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      justify-content:center;
+      padding:32px 16px;
+      gap:24px;
+    }
+    .wrap{
+      width:100%;
+      max-width:var(--max-width);
+      margin:auto;
+    }
+
+    header{
+      display:flex;
+      gap:18px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+    .logo{
+      width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;color:#071022;font-size:20px;box-shadow:0 6px 30px rgba(0,0,0,0.5);
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:14px}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 420px;
+      gap:22px;
+    }
+
+    /* left column */
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:20px;
+      box-shadow: 0 6px 30px rgba(8,12,20,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+
+    .hero{
+      display:flex;gap:20px;align-items:center;
+    }
+    .hero-img{
+      width:120px;height:120px;border-radius:14px;flex-shrink:0;background-size:cover;background-position:center;box-shadow:0 10px 30px rgba(0,0,0,0.6);
+    }
+    .hero-text h2{margin:0;font-size:22px}
+    .hero-text p{margin:6px 0 0;color:var(--muted)}
+
+    .buttons{display:flex;gap:10px;margin-top:14px}
+    .btn{
+      background:linear-gradient(90deg,var(--accent),#ff6a95);border:none;padding:10px 14px;border-radius:10px;color:#071022;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(255,122,166,0.12);
+    }
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);font-weight:600}
+
+    /* letter */
+    .letter{
+      margin-top:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0));
+      padding:16px;border-radius:12px;border:1px dashed rgba(255,255,255,0.03);
+    }
+    .letter h3{margin:0 0 8px 0}
+    .letter p{margin:0;color:var(--muted);white-space:pre-wrap}
+
+    /* gallery */
+    .gallery{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;margin-top:14px;
+    }
+    .gallery img{width:100%;height:175px;object-fit:cover;border-radius:8px;display:block}
+
+    /* right column */
+    .side{
+      position:relative;
+      display:flex;flex-direction:column;gap:12px;
+    }
+    .card.small{padding:14px}
+    .stats{display:flex;gap:12px;justify-content:space-between}
+    .stat{flex:1;background:var(--glass);padding:12px;border-radius:10px;text-align:center}
+    .stat strong{display:block;font-size:18px}
+    .playlist{border-radius:12px;overflow:hidden}
+
+    /* footer */
+    footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* responsive */
+    @media (max-width:980px){
+      .grid{grid-template-columns:1fr}
+      .hero-img{width:96px;height:96px}
+      .gallery img{height:100px}
+    }
+
+    /* confetti canvas */
+    #confetti-canvas{
+      position:fixed;left:0;top:0;pointer-events:none;width:100%;height:100%;z-index:50;
+    }
+
+    /* subtle entrance animations */
+    .fade-in{animation:fadeIn .7s ease both}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+    /* share button */
+    .share-row{display:flex;gap:8px;align-items:center}
+    .copy{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px;border-radius:10px;color:var(--muted);cursor:pointer}
+
+    /* small helpers */
+    .muted{color:var(--muted);font-size:13px}
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="wrap fade-in">
+    <header>
+      <div class="logo">❤U</div>
+      <div>
+        <h1 id="site-title">For You — a little surprise</h1>
+        <p class="lead" id="site-sub">A small website made with love.</p>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="hero">
+          <div id="heroImage" class="hero-img" style="background-image: url('https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder');"></div>
+          <div class="hero-text">
+            <h2 id="heroTitle">Hey, <span id="girlfriendName">Love</span> 💖</h2>
+            <p id="heroSubtitle">You work so hard. This is for you my dear pandi.</p>
+            <div class="buttons">
+              <button class="btn" id="playConfetti">Open surprise</button>
+              <button class="btn secondary" id="toggleLetter">Read my letter</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="letter" id="letter" style="display:none;">
+          <h3>A letter to <span id="girlfriendName2">Love</span></h3>
+          <p id="letterText">You are amazing — every day you show up with strength, kindness, and so much heart. I made this to say thank you, to celebrate you, and to remind you that I see you. — <span id="yourName">Me</span></p>
+        </div>
+
+        <div class="gallery" aria-hidden="false" id="gallery">
+          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="photo 1">
+          <img src="https://images.unsplash.com/photo-1513628253939-010e64ac66cd?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="photo 2">
+          <img src="https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="photo 3">
+          <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="photo 4">
+          <img src="https://images.unsplash.com/photo-1502720705749-3c1d4a6c4e6d?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="photo 5">
+          <img src="https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="photo 6">
+        </div>
+
+        <footer>
+          I LOVE YOU PANDI❤️
+        </footer>
+      </section>
+
+      <aside class="side">
+        <div class="card small">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <div>
+              <div class="muted">Made for</div>
+              <strong id="smallName" style="font-size:18px">Someone special</strong>
+            </div>
+            <div style="text-align:right">
+              <div class="muted">From</div>
+              <strong id="smallFrom" style="font-size:16px">Your name</strong>
+            </div>
+          </div>
+          <div style="margin-top:10px" class="share-row">
+            <input id="shareLink" class="copy" style="flex:1" readonly value="file://local/index.html" />
+            <button class="btn secondary" id="copyBtn">Copy</button>
+          </div>
+        </div>
+
+        <div class="card small">
+          <div class="muted">A little playlist</div>
+          <div class="playlist" id="playlistEmbed" style="margin-top:10px">
+            <!-- Example: Spotify embed — replace the iframe src below with your song -->
+            <iframe id="spotify" src="https://open.spotify.com/embed/track/5OASaE4FRMNKdX0IHIg5Ri?si=da355ca9b108478a" width="100%" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
+          </div>
+        </div>
+
+        <div class="card small">
+          <div class="muted">Quick stats</div>
+          <div class="stats" style="margin-top:10px">
+            <div class="stat">
+              <strong id="stat1">100%</strong><div class="muted">Effort</div>
+            </div>
+            <div class="stat">
+              <strong id="stat2">∞</strong><div class="muted">Puppies</div>
+            </div>
+            <div class="stat">
+              <strong id="stat2">∞</strong><div class="muted">Hugs</div>
+            </div>
+            <div class="stat">
+              <strong id="stat3">1</strong><div class="muted">Favorite</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card small">
+          <div class="muted">Notes</div>
+          <p style="margin:10px 0 0;color:var(--muted);font-size:14px">Be chill ra😉 pottoda, bandoda, pandi mokam, kukka mokam, dunnapothu, tingaroda, mentaloda, pichoda, kothi mokam 🤭🤭🤭</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    /********** CUSTOMIZE THESE VARIABLES **********
+     * Replace values below with your own text, image URLs, and song embeds.
+     ***********************************************/
+    const data = {
+      girlfriendName: "Dhayi",             // name that appears on the page
+      yourName: "Vamsi",              // your name shown on the letter
+      heroImageUrl: "images/pic4.jpeg",
+      photos: [
+        "images/pic2.jpeg",
+        "images/pic3.jpeg",
+        "images/pic1.jpeg",
+      ],
+      letterText: `My dear ${"Dhayi"},\n\nEe madya chala kasta padutunnav❤️🫂🫂, it's okay ekkuva stress tesukoku, na gurinchi em badha padaku nenu ekkadiki ponu 🫂🫂.kachitam ga one day vake chota untam chala time spend chestam, chala allari chestav pakka ga 😂😂 , chaala allari barinchali nenu kuda 🥲🥲. So yeah, ee konni rojulu nenu happy ga unta 😂😂 nuvvu kuda happy ga undu 😂😂. Lastly, enni sarlu cheppina takkuave, I am so proud of you my dear pandi 🥹🫂. \n\nLove,\n${"Vamsi"}`,
+      spotifyEmbed: "https://open.spotify.com/embed/track/5OASaE4FRMNKdX0IHIg5Ri?si=da355ca9b108478a" // replace with any spotify / embed url
+    };
+
+    // Apply customization
+    document.getElementById('girlfriendName').textContent = data.girlfriendName;
+    document.getElementById('girlfriendName2').textContent = data.girlfriendName;
+    document.getElementById('smallName').textContent = data.girlfriendName;
+    document.getElementById('yourName').textContent = data.yourName;
+    document.getElementById('smallFrom').textContent = data.yourName;
+    document.getElementById('heroImage').style.backgroundImage = `url('${data.heroImageUrl}')`;
+    document.getElementById('letterText').textContent = data.letterText;
+    // gallery
+    const gallery = document.getElementById('gallery');
+    gallery.innerHTML = "";
+    const allPhotos = data.photos.length ? data.photos : [
+      'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder',
+      'https://images.unsplash.com/photo-1513628253939-010e64ac66cd?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder',
+      'https://images.unsplash.com/photo-1518791841217-8f162f1e1131?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder',
+      'https://images.unsplash.com/photo-1502720705749-3c1d4a6c4e6d?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder',
+      'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder',
+      'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder'
+    ];
+    allPhotos.slice(0,6).forEach(src=>{
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = "a memory";
+      gallery.appendChild(img);
+    });
+
+    // playlist
+    const sp = document.getElementById('spotify');
+    if (data.spotifyEmbed) sp.src = data.spotifyEmbed;
+
+    // share link (useful when hosted)
+    const shareInput = document.getElementById('shareLink');
+    // If hosted, user should replace this with the public URL
+    shareInput.value = window.location.href;
+
+    document.getElementById('copyBtn').addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(shareInput.value);
+        document.getElementById('copyBtn').textContent = 'Copied!';
+        setTimeout(()=>document.getElementById('copyBtn').textContent = 'Copy',1500);
+      }catch(e){
+        alert('Unable to copy. You can select the link and copy manually.');
+      }
+    });
+
+    // toggle letter
+    document.getElementById('toggleLetter').addEventListener('click', ()=>{
+      const L = document.getElementById('letter');
+      L.style.display = L.style.display === 'none' ? 'block' : 'none';
+    });
+
+    // confetti (simple)
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = innerWidth;
+    let H = canvas.height = innerHeight;
+    window.addEventListener('resize', ()=>{W = canvas.width = innerWidth; H = canvas.height = innerHeight});
+
+    function random(min,max){return Math.random()*(max-min)+min}
+    class Piece {
+      constructor(){
+        this.x = random(0,W);
+        this.y = random(-50, -10);
+        this.w = random(6,12);
+        this.h = random(8,14);
+        this.vy = random(1.6, 4.2);
+        this.vx = random(-1.2,1.2);
+        this.angle = random(0,Math.PI*2);
+        this.spin = random(-0.08,0.08);
+        this.color = `hsl(${Math.floor(random(0,360))} 80% 65%)`;
+      }
+      update(){
+        this.x += this.vx;
+        this.y += this.vy;
+        this.angle += this.spin;
+        if (this.y > H + 20) {
+          this.y = random(-50, -10);
+          this.x = random(0,W);
+        }
+      }
+      draw(){
+        ctx.save();
+        ctx.translate(this.x,this.y);
+        ctx.rotate(this.angle);
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.w/2, -this.h/2, this.w, this.h);
+        ctx.restore();
+      }
+    }
+    let pieces = [];
+    function burst(n=120){
+      pieces = [];
+      for(let i=0;i<n;i++) pieces.push(new Piece());
+      let t = 0;
+      function loop(){
+        ctx.clearRect(0,0,W,H);
+        pieces.forEach(p=>{p.update();p.draw()});
+        t++;
+        if (t<500) requestAnimationFrame(loop);
+        else ctx.clearRect(0,0,W,H);
+      }
+      loop();
+    }
+
+    document.getElementById('playConfetti').addEventListener('click', ()=>{
+      burst(140);
+      // gently scroll to letter
+      document.getElementById('letter').style.display = 'block';
+      document.getElementById('letter').scrollIntoView({behavior:'smooth',block:'center'});
+    });
+
+    // small accessibility: allow Enter key when focused on copy
+    document.getElementById('copyBtn').addEventListener('keyup',(e)=>{
+      if (e.key === 'Enter') e.target.click();
+    });
+
+    // Friendly tiny animation to pulse header title
+    const titleEl = document.getElementById('site-title');
+    let tone = 0;
+    setInterval(()=>{tone = (tone+1)%360; titleEl.style.textShadow = `0 6px 24px hsla(${tone} 60% 60% / .12)`}, 3000);
+  </script>
+
+  <!--
+    HOW TO CUSTOMIZE (simple):
+    1. Open this file in a text editor.
+    2. Find the script block near the bottom (it has the "CUSTOMIZE" comment).
+    3. Edit:
+       - data.girlfriendName -> her name
+       - data.yourName -> your name
+       - data.heroImageUrl -> large hero photo URL (or local relative path)
+       - data.photos -> array of up to 6 photo URLs
+       - data.letterText -> the letter content (use \n for new lines)
+       - data.spotifyEmbed -> replace with a Spotify embed URL if you want music
+    4. Save and open index.html in a browser to preview.
+
+    HOSTING (fast):
+    - GitHub Pages: create a repo, push index.html to the root, enable Pages on main branch -> your-site.github.io/repo-name
+    - Netlify: drag-and-drop index.html into Netlify Drop (free).
+    - Or just email it or show it locally by opening the file.
+
+    Need help swapping images or making a custom message block? Tell me which parts you want changed and I'll edit the file for you.
+  -->
+</body>
+</html>
